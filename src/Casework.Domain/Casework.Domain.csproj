@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pure domain model: ZERO dependencies on EF Core or ASP.NET Core.
+       If this project ever references infrastructure, the architecture is broken. -->
+</Project>
