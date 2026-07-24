@@ -22,12 +22,14 @@ public static class StatsEndpoints
 
     private static async Task<Ok<List<StatusCountDto>>> ByStatus(CaseworkDbContext db, CancellationToken ct)
     {
+        // Group and count in SQL; order in memory. Status is persisted as a string, so ordering
+        // by it server-side would sort alphabetically (and EF cannot translate ordering by the
+        // projected enum at all). The result is one row per status — sorting it here is free.
         var stats = await db.CaseFiles.AsNoTracking()
             .GroupBy(c => c.Status)
             .Select(g => new StatusCountDto(g.Key, g.Count()))
-            .OrderBy(s => s.Status)
             .ToListAsync(ct);
 
-        return TypedResults.Ok(stats);
+        return TypedResults.Ok(stats.OrderBy(s => s.Status).ToList());
     }
 }

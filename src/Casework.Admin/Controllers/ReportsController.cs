@@ -17,7 +17,9 @@ public sealed class ReportsController(CaseworkDbContext db, TimeProvider clock) 
     {
         var now = clock.GetUtcNow();
 
-        var byType = await (
+        // Aggregate in SQL, order in memory: EF cannot translate an ORDER BY that references a
+        // column of the projected DTO, and the grouped result is only a handful of rows.
+        var rows = await (
             from c in db.CaseFiles.AsNoTracking()
             join type in db.CaseTypes.AsNoTracking() on c.CaseTypeId equals type.Id
             group c by type.Name into g
@@ -26,8 +28,9 @@ public sealed class ReportsController(CaseworkDbContext db, TimeProvider clock) 
                 g.Count(),
                 g.Count(x => x.Status == CaseStatus.Approved),
                 g.Count(x => x.Status == CaseStatus.Rejected)))
-            .OrderByDescending(r => r.Total)
             .ToListAsync(ct);
+
+        var byType = rows.OrderByDescending(r => r.Total).ToList();
 
         var overdue = await db.CaseFiles.AsNoTracking()
             .CountAsync(c => c.DueAt != null && c.DecidedAt == null && now > c.DueAt && c.Status != CaseStatus.Archived, ct);
