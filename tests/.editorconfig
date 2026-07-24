@@ -1,0 +1,7 @@
+# Test projects follow different conventions from production code.
+[*.cs]
+# Underscores in test names are the idiomatic xUnit style (Method_state_expectation).
+dotnet_diagnostic.CA1707.severity = none
+# Test classes/methods are discovered by the runner, not called directly.
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.CA1812.severity = none
