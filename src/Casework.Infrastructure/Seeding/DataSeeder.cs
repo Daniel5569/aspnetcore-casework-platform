@@ -64,7 +64,10 @@ public sealed class DataSeeder(CaseworkDbContext db, TimeProvider clock, ILogger
                 var caseType = Pick(caseTypesByTenant[tenant.Id]);
                 var citizen = Pick(citizensByTenant[tenant.Id]);
 
-                var protocol = $"{tenant.Code}-{now:yyyy}-{created + i:D8}";
+                // Continue the sequence past whatever is already stored. Restarting at zero
+                // would regenerate protocol numbers that exist and violate the unique index
+                // on (TenantId, ProtocolNumber) when topping an existing database up.
+                var protocol = $"{tenant.Code}-{now:yyyy}-{existing + created + i:D8}";
                 var caseFile = CaseFile.Draft(tenant.Id, protocol, caseType, citizen.Id, $"{caseType.Name} — {citizen.FullName}");
                 AdvanceRandomly(caseFile, now);
                 db.CaseFiles.Add(caseFile);
