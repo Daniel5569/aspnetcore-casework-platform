@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using Casework.Infrastructure.Persistence;
 using Casework.Infrastructure.Seeding;
 using Microsoft.Data.SqlClient;
@@ -11,6 +12,10 @@ using Microsoft.Extensions.Logging;
 // reads. The numbers printed here are the real numbers that go into
 // docs/performance.md — nothing is hand-written.
 // -----------------------------------------------------------------------------
+
+// The tool prints a Markdown table that goes straight into the docs, so the numbers must not
+// change shape with the machine's locale.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 
 var count = ArgValue("--count", 200_000);
 var iterations = ArgValue("--iterations", 30);
@@ -89,23 +94,23 @@ static string? ArgValueString(string name)
     return index >= 0 && index < args.Length - 1 ? args[index + 1] : null;
 }
 
+/// <summary>
+/// Runs the query <paramref name="iterations"/> times on one connection and reports the
+/// elapsed time plus the logical reads it cost. Reads are taken as the delta of the session's
+/// cumulative counter in <c>sys.dm_exec_sessions</c> — more reliable than scraping the text of
+/// <c>SET STATISTICS IO</c>, and it measures exactly the work this session did.
+/// </summary>
 static async Task<Measurement> MeasureAsync(string conn, string sql, Guid tenant, string status, int iterations)
 {
     var timings = new List<double>(iterations);
-    long logicalReads = 0;
+    var reads = new List<long>(iterations);
+
+    await using var connection = new SqlConnection(conn);
+    await connection.OpenAsync();
 
     for (var i = 0; i < iterations; i++)
     {
-        await using var connection = new SqlConnection(conn);
-        var reads = 0L;
-        connection.InfoMessage += (_, e) => reads += ParseLogicalReads(e.Message);
-        await connection.OpenAsync();
-
-        await using (var setup = connection.CreateCommand())
-        {
-            setup.CommandText = "SET STATISTICS IO ON;";
-            await setup.ExecuteNonQueryAsync();
-        }
+        var readsBefore = await SessionLogicalReadsAsync(connection);
 
         await using var command = connection.CreateCommand();
         command.CommandText = sql;
@@ -119,34 +124,22 @@ static async Task<Measurement> MeasureAsync(string conn, string sql, Guid tenant
         }
         sw.Stop();
 
+        var readsAfter = await SessionLogicalReadsAsync(connection);
+
         timings.Add(sw.Elapsed.TotalMilliseconds);
-        if (reads > 0)
-        {
-            logicalReads = reads;
-        }
+        reads.Add(readsAfter - readsBefore);
     }
 
     timings.Sort();
-    return new Measurement(timings.Average(), timings[timings.Count / 2], logicalReads);
+    reads.Sort();
+    return new Measurement(timings.Average(), timings[timings.Count / 2], reads[reads.Count / 2]);
 }
 
-static int ParseLogicalReads(string message)
+static async Task<long> SessionLogicalReadsAsync(SqlConnection connection)
 {
-    const string marker = "logical reads ";
-    var idx = message.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
-    if (idx < 0)
-    {
-        return 0;
-    }
-
-    idx += marker.Length;
-    var end = idx;
-    while (end < message.Length && char.IsDigit(message[end]))
-    {
-        end++;
-    }
-
-    return int.TryParse(message.AsSpan(idx, end - idx), out var reads) ? reads : 0;
+    await using var command = connection.CreateCommand();
+    command.CommandText = "SELECT logical_reads FROM sys.dm_exec_sessions WHERE session_id = @@SPID";
+    return Convert.ToInt64(await command.ExecuteScalarAsync());
 }
 
 static async Task ExecuteAsync(string conn, string sql)
