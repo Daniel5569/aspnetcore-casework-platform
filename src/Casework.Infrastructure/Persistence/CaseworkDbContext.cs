@@ -1,6 +1,7 @@
 using Casework.Application.Abstractions;
 using Casework.Domain.Auditing;
 using Casework.Domain.Cases;
+using Casework.Domain.Common;
 using Casework.Domain.Citizens;
 using Casework.Domain.Documents;
 using Casework.Domain.Identity;
@@ -34,6 +35,19 @@ public sealed class CaseworkDbContext(DbContextOptions<CaseworkDbContext> option
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CaseworkDbContext).Assembly);
+
+        // Every aggregate assigns its own Guid key in the domain constructor, so the keys are
+        // client-generated. Saying so explicitly matters: the default convention assumes EF
+        // generates Guid keys, which makes it read an already-set key as "this row exists" and
+        // emit an UPDATE for a brand-new child entity (0 rows affected → a bogus concurrency
+        // error on the first save).
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes()
+                     .Where(t => typeof(Entity).IsAssignableFrom(t.ClrType)))
+        {
+            modelBuilder.Entity(entityType.ClrType)
+                .Property(nameof(Entity.Id))
+                .ValueGeneratedNever();
+        }
 
         // Global query filters. A null tenant (system principal / tests) sees everything;
         // an operator sees only their own tenant, and soft-deleted rows are always hidden.
