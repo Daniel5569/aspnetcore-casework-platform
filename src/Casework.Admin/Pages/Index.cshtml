@@ -25,7 +25,7 @@
     {
         <div class="card">
             <div class="kpi">@Model.CountFor(status)</div>
-            <div class="label">@status</div>
+            <div class="label">@status.Label()</div>
         </div>
     }
 </div>
@@ -52,7 +52,7 @@
                         <td>@row.Subject</td>
                         <td>@row.Type</td>
                         <td>@row.Citizen</td>
-                        <td><span class="badge @row.Status">@row.Status</span></td>
+                        <td><span class="badge @row.Status">@row.Status.Label()</span></td>
                         <td>@row.CreatedAt.ToString("dd MMM yyyy")</td>
                     </tr>
                 }

@@ -12,7 +12,7 @@
     <a class="chip @(Model.StatusFilter is null ? "active" : "")" href="/Cases">All</a>
     @foreach (var status in allStatuses)
     {
-        <a class="chip @(Model.StatusFilter == status ? "active" : "")" href="/Cases?status=@status">@status</a>
+        <a class="chip @(Model.StatusFilter == status ? "active" : "")" href="/Cases?status=@status">@status.Label()</a>
     }
 </div>
 
@@ -37,7 +37,7 @@
                         <td>@row.Subject</td>
                         <td>@row.Type</td>
                         <td>@row.Citizen</td>
-                        <td><span class="badge @row.Status">@row.Status</span></td>
+                        <td><span class="badge @row.Status">@row.Status.Label()</span></td>
                         <td>
                             @if (row.DueAt is { } due)
                             {

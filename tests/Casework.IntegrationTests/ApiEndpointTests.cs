@@ -61,9 +61,11 @@ public sealed class ApiEndpointTests(CaseworkApiFactory factory) : IClassFixture
         created.StatusCode.Should().Be(HttpStatusCode.Created);
         var id = await ExtractIdAsync(created);
 
-        // Approving a Draft is illegal → 422 Unprocessable Entity.
+        // Archiving a Draft is illegal → 422 Unprocessable Entity. (Archive is used rather than
+        // Approve because Approve is additionally gated by the CanApproveCase policy, which is
+        // evaluated first and would answer 403 before the state machine ever runs.)
         var illegal = await client.PostAsJsonAsync($"/api/v1/cases/{id}/transitions",
-            new { action = nameof(CaseAction.Approve), note = (string?)null });
+            new { action = nameof(CaseAction.Archive), note = (string?)null });
         illegal.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
     }
 

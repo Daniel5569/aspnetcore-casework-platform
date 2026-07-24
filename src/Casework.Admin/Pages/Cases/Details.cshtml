@@ -13,7 +13,7 @@ else
     var c = Model.Case;
     <p class="subtitle"><a href="/Cases">← Back to cases</a></p>
     <h1>@c.Subject</h1>
-    <p class="subtitle"><span class="mono">@c.Protocol</span> · <span class="badge @c.Status">@c.Status</span>
+    <p class="subtitle"><span class="mono">@c.Protocol</span> · <span class="badge @c.Status">@c.Status.Label()</span>
         @if (c.IsOverdue) { <span class="badge overdue">overdue</span> }
     </p>
 
@@ -27,7 +27,7 @@ else
         {
             <form method="post" asp-page-handler="Apply" asp-route-id="@c.Id">
                 <input type="hidden" name="action" value="@action" />
-                <button class="btn primary" type="submit">@action</button>
+                <button class="btn primary" type="submit">@action.Label()</button>
             </form>
         }
     </div>
@@ -47,7 +47,7 @@ else
                         {
                             <li>
                                 <div class="when">@h.At.ToString("dd MMM yyyy HH:mm")</div>
-                                <div class="what">@h.From → @h.To <span class="note">(@h.Action by @h.By)</span></div>
+                                <div class="what">@h.From.Label() → @h.To.Label() <span class="note">(@h.Action.Label() by @h.By)</span></div>
                                 @if (!string.IsNullOrWhiteSpace(h.Note))
                                 {
                                     <div class="note">@h.Note</div>
