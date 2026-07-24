@@ -30,10 +30,12 @@ public sealed class CaseSearchQueryValidator : AbstractValidator<CaseSearchQuery
 {
     public CaseSearchQueryValidator()
     {
-        RuleFor(x => x.Page).GreaterThanOrEqualTo(1);
-        RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
+        // Every field is optional; validate only what the caller actually supplied.
+        RuleFor(x => x.Page).GreaterThanOrEqualTo(1).When(x => x.Page is not null);
+        RuleFor(x => x.PageSize)
+            .InclusiveBetween(1, CaseSearchQuery.MaxPageSize).When(x => x.PageSize is not null);
         RuleFor(x => x.Status).IsInEnum().When(x => x.Status is not null);
-        RuleFor(x => x.Sort).IsInEnum();
+        RuleFor(x => x.Sort).IsInEnum().When(x => x.Sort is not null);
         RuleFor(x => x.Search).MaximumLength(200).When(x => x.Search is not null);
     }
 }

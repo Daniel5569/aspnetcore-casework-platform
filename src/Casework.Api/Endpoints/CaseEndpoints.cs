@@ -39,6 +39,7 @@ public static class CaseEndpoints
             .WithSummary("Apply a workflow action; approval enforces separation of duties.");
 
         group.MapGet("/", Search)
+            .AddEndpointFilter<ValidationFilter<CaseSearchQuery>>()
             .WithSummary("Filtered, paginated, whitelisted-sort search. Total in X-Total-Count.");
 
         group.MapGet("/{id:guid}", GetById)
@@ -153,7 +154,7 @@ public static class CaseEndpoints
             rows = rows.Where(r => r.Case.Status == status);
         }
 
-        if (query.OverdueOnly)
+        if (query.OverdueOnlyOrDefault)
         {
             rows = rows.Where(r => r.Case.DueAt != null && r.Case.DecidedAt == null
                                    && now > r.Case.DueAt && r.Case.Status != CaseStatus.Archived);
@@ -169,12 +170,13 @@ public static class CaseEndpoints
 
         var total = await rows.LongCountAsync(ct);
 
-        rows = query.Sort switch
+        rows = query.SortOrDefault switch
         {
             CaseSortField.CreatedAtAsc => rows.OrderBy(r => r.Case.CreatedAt),
             CaseSortField.DueAtAsc => rows.OrderBy(r => r.Case.DueAt),
             CaseSortField.ProtocolNumber => rows.OrderBy(r => r.Case.ProtocolNumber),
-            CaseSortField.Status => rows.OrderBy(r => r.Case.Status),
+            // Status is stored as a string, so this sorts by status name — deliberate and stable.
+            CaseSortField.Status => rows.OrderBy(r => r.Case.Status).ThenByDescending(r => r.Case.CreatedAt),
             _ => rows.OrderByDescending(r => r.Case.CreatedAt)
         };
 
