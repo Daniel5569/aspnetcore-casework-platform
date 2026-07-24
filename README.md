@@ -14,11 +14,15 @@ with a full audit trail, multi-tenant isolation, temporal history and SLA tracki
 
 ---
 
-## Screenshots
+## The two UIs
 
-| OpenAPI (Scalar) | Back-office dashboard | Case detail & history |
-|---|---|---|
-| ![API](docs/img/api-scalar.png) | ![Dashboard](docs/img/admin-dashboard.png) | ![Detail](docs/img/admin-case-detail.png) |
+After `docker compose up -d` (see Quickstart), both front doors are live:
+
+- **OpenAPI reference (Scalar):** `http://localhost:8081/scalar/v1` — every endpoint, schemas, and the
+  JWT Bearer scheme, ready to try.
+- **Back-office (Razor Pages + MVC):** a clean operator console — dashboard with case counts and SLA
+  overdue, a filterable/paginated case list, a case detail page with the full transition timeline and
+  documents, and an MVC **Reports** page (approval rate by case type).
 
 ---
 
