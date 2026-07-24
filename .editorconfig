@@ -45,6 +45,10 @@ dotnet_diagnostic.CA1861.severity = suggestion   # Prefer static readonly for co
 dotnet_diagnostic.CA1062.severity = none         # Validate public args (framework-invoked entrypoints)
 dotnet_diagnostic.CA1031.severity = suggestion   # Do not catch general Exception (outbox worker does, by design)
 dotnet_diagnostic.CA1308.severity = none         # ToLowerInvariant (hex hashes are lowercase by convention)
+dotnet_diagnostic.CA1304.severity = none         # Specify CultureInfo
+dotnet_diagnostic.CA1305.severity = none         # Specify IFormatProvider (display formatting uses current culture by design)
+dotnet_diagnostic.CA1310.severity = none         # Specify StringComparison for correctness (ordinal used where it matters)
+dotnet_diagnostic.CA1311.severity = none         # Specify a culture / use invariant version
 
 # EF Core migrations are generated code — exempt from style rules.
 [**/Migrations/*.cs]
