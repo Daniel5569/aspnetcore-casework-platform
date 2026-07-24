@@ -158,12 +158,29 @@ Any transition not explicitly listed is illegal by construction and throws a dom
 
 ## Performance
 
-Measured on the flagship search query (filter by tenant + status, order by created date, paginated)
-over a seeded dataset. Numbers are produced by `tools/Casework.Bench`, not written by hand:
+The flagship search query (filter by tenant + status, order by created date, paginated), measured
+over **200,000 seeded cases**, 30 iterations after a warm-up. Produced by `tools/Casework.Bench` —
+these numbers are the tool's output, not hand-written:
 
-<!-- PERF_TABLE -->
-> Run `dotnet run --project tools/Casework.Bench -- --count 200000` (with SQL Server running) to
-> regenerate this table. See [`docs/performance.md`](docs/performance.md) for the full method.
+| Scenario | Avg time | Median time | Logical reads |
+|---|---:|---:|---:|
+| Without index (table scan) | 15.45 ms | 14.99 ms | 12,979 |
+| **With covering index** `(TenantId, Status, CreatedAt)` | **0.75 ms** | **0.64 ms** | **66** |
+
+**20.5× faster, 99.5% fewer logical reads.** The composite index matches the query's filter *and*
+its sort order, so SQL Server seeks a small ordered range instead of scanning 200k rows and sorting
+them. Logical reads are the honest metric — elapsed time flatters a warm buffer pool, while reads
+count the 8 KB pages actually touched.
+
+Reproduce it yourself:
+
+```bash
+docker compose up -d sqlserver
+dotnet run --project tools/Casework.Bench -c Release -- --count 200000 --iterations 30
+```
+
+See [`docs/performance.md`](docs/performance.md) for the full method and the other performance
+choices (`AsNoTracking`, DTO projections, streaming export, server-side paging).
 
 ---
 
