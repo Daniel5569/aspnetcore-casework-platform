@@ -1,0 +1,62 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var statuses = new[]
+    {
+        CaseStatus.Submitted, CaseStatus.UnderReview, CaseStatus.InfoRequested,
+        CaseStatus.Approved, CaseStatus.Rejected
+    };
+}
+
+<h1>Dashboard</h1>
+<p class="subtitle">Overview of cases across all tenants.</p>
+
+<div class="cards">
+    <div class="card accent">
+        <div class="kpi">@Model.Total</div>
+        <div class="label">Total cases</div>
+    </div>
+    <div class="card warn">
+        <div class="kpi">@Model.Overdue</div>
+        <div class="label">Overdue (SLA)</div>
+    </div>
+    @foreach (var status in statuses)
+    {
+        <div class="card">
+            <div class="kpi">@Model.CountFor(status)</div>
+            <div class="label">@status</div>
+        </div>
+    }
+</div>
+
+<h2>Recent cases</h2>
+<div class="panel">
+    @if (Model.Recent.Count == 0)
+    {
+        <div class="empty">No cases yet. Seed the database to populate the back-office.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Protocol</th><th>Subject</th><th>Type</th><th>Citizen</th><th>Status</th><th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Recent)
+                {
+                    <tr>
+                        <td class="mono"><a href="/Cases/Details/@row.Id">@row.Protocol</a></td>
+                        <td>@row.Subject</td>
+                        <td>@row.Type</td>
+                        <td>@row.Citizen</td>
+                        <td><span class="badge @row.Status">@row.Status</span></td>
+                        <td>@row.CreatedAt.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

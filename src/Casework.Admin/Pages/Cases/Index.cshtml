@@ -1,0 +1,76 @@
+@page
+@model Casework.Admin.Pages.Cases.IndexModel
+@{
+    ViewData["Title"] = "Cases";
+    var allStatuses = Enum.GetValues<CaseStatus>();
+}
+
+<h1>Cases</h1>
+<p class="subtitle">@Model.Total case(s) found.</p>
+
+<div class="filters">
+    <a class="chip @(Model.StatusFilter is null ? "active" : "")" href="/Cases">All</a>
+    @foreach (var status in allStatuses)
+    {
+        <a class="chip @(Model.StatusFilter == status ? "active" : "")" href="/Cases?status=@status">@status</a>
+    }
+</div>
+
+<div class="panel">
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty">No cases match this filter.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Protocol</th><th>Subject</th><th>Type</th><th>Citizen</th><th>Status</th><th>Due</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td class="mono"><a href="/Cases/Details/@row.Id">@row.Protocol</a></td>
+                        <td>@row.Subject</td>
+                        <td>@row.Type</td>
+                        <td>@row.Citizen</td>
+                        <td><span class="badge @row.Status">@row.Status</span></td>
+                        <td>
+                            @if (row.DueAt is { } due)
+                            {
+                                @due.ToString("dd MMM yyyy")
+                                if (row.IsOverdue)
+                                {
+                                    <span class="badge overdue">overdue</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="mono">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    var statusQuery = Model.StatusFilter is null ? "" : $"&status={Model.StatusFilter}";
+    <div class="pager">
+        @if (Model.CurrentPage > 1)
+        {
+            <a class="btn" href="/Cases?page=@(Model.CurrentPage - 1)@statusQuery">← Prev</a>
+        }
+        <span>Page @Model.CurrentPage of @Model.TotalPages</span>
+        @if (Model.CurrentPage < Model.TotalPages)
+        {
+            <a class="btn" href="/Cases?page=@(Model.CurrentPage + 1)@statusQuery">Next →</a>
+        }
+    </div>
+}

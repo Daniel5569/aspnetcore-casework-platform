@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\Casework.Infrastructure\Casework.Infrastructure.csproj" />
+    <ProjectReference Include="..\Casework.Application\Casework.Application.csproj" />
+    <ProjectReference Include="..\Casework.Domain\Casework.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+</Project>

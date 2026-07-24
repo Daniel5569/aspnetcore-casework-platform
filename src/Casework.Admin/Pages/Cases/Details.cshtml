@@ -1,0 +1,102 @@
+@page "{id:guid}"
+@model Casework.Admin.Pages.Cases.DetailsModel
+@{
+    ViewData["Title"] = Model.Case?.Protocol ?? "Case";
+}
+
+@if (Model.Case is null)
+{
+    <div class="empty">Case not found.</div>
+}
+else
+{
+    var c = Model.Case;
+    <p class="subtitle"><a href="/Cases">← Back to cases</a></p>
+    <h1>@c.Subject</h1>
+    <p class="subtitle"><span class="mono">@c.Protocol</span> · <span class="badge @c.Status">@c.Status</span>
+        @if (c.IsOverdue) { <span class="badge overdue">overdue</span> }
+    </p>
+
+    @if (Model.Error is not null)
+    {
+        <div class="panel"><div class="empty">@Model.Error</div></div>
+    }
+
+    <div class="actions">
+        @foreach (var action in c.AllowedActions)
+        {
+            <form method="post" asp-page-handler="Apply" asp-route-id="@c.Id">
+                <input type="hidden" name="action" value="@action" />
+                <button class="btn primary" type="submit">@action</button>
+            </form>
+        }
+    </div>
+
+    <div class="grid-2">
+        <div>
+            <h2>History</h2>
+            <div class="panel">
+                @if (c.History.Count == 0)
+                {
+                    <div class="empty">No transitions yet — still a Draft.</div>
+                }
+                else
+                {
+                    <ul class="timeline">
+                        @foreach (var h in c.History)
+                        {
+                            <li>
+                                <div class="when">@h.At.ToString("dd MMM yyyy HH:mm")</div>
+                                <div class="what">@h.From → @h.To <span class="note">(@h.Action by @h.By)</span></div>
+                                @if (!string.IsNullOrWhiteSpace(h.Note))
+                                {
+                                    <div class="note">@h.Note</div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            <h2>Documents</h2>
+            <div class="panel">
+                @if (c.Documents.Count == 0)
+                {
+                    <div class="empty">No attachments.</div>
+                }
+                else
+                {
+                    <table>
+                        <thead><tr><th>File</th><th>Type</th><th>Size</th><th>SHA-256</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in c.Documents)
+                            {
+                                <tr>
+                                    <td>@d.FileName</td>
+                                    <td>@d.ContentType</td>
+                                    <td>@(d.SizeBytes / 1024) KB</td>
+                                    <td class="mono">@d.Sha256[..12]…</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+        <div>
+            <h2>Details</h2>
+            <div class="panel">
+                <dl class="kv">
+                    <dt>Type</dt><dd>@c.TypeName</dd>
+                    <dt>Citizen</dt><dd>@c.CitizenName</dd>
+                    <dt>Fiscal code</dt><dd class="mono">@c.FiscalCode</dd>
+                    <dt>SLA</dt><dd>@c.SlaDays days</dd>
+                    <dt>Submitted</dt><dd>@(c.SubmittedAt?.ToString("dd MMM yyyy") ?? "—")</dd>
+                    <dt>Due</dt><dd>@(c.DueAt?.ToString("dd MMM yyyy") ?? "—")</dd>
+                    <dt>Decided</dt><dd>@(c.DecidedAt?.ToString("dd MMM yyyy") ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+}

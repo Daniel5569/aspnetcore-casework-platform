@@ -1,0 +1,28 @@
+@{
+    var path = (Context.Request.Path.Value ?? "/").ToLowerInvariant();
+    string Active(string prefix) =>
+        (prefix == "/" ? path == "/" : path.StartsWith(prefix)) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Casework Back-office</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">Casework <span>· Back-office</span></div>
+        <nav>
+            <a class="@Active("/")" href="/">Dashboard</a>
+            <a class="@Active("/cases")" href="/Cases">Cases</a>
+            <a class="@Active("/reports")" href="/reports">Reports</a>
+        </nav>
+    </header>
+    <main class="container">
+        @RenderBody()
+        <p class="footer">Casework Platform — internal back-office · ASP.NET Core Razor Pages</p>
+    </main>
+</body>
+</html>

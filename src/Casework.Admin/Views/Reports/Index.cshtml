@@ -1,0 +1,36 @@
+@model Casework.Admin.Controllers.ReportsViewModel
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<h1>Reports</h1>
+<p class="subtitle">Case outcomes by type · @Model.Overdue case(s) currently overdue.</p>
+
+<div class="panel">
+    @if (Model.ByType.Count == 0)
+    {
+        <div class="empty">No data yet.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr><th>Case type</th><th>Total</th><th>Approved</th><th>Rejected</th><th>Approval rate</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.ByType)
+                {
+                    var decided = row.Approved + row.Rejected;
+                    var rate = decided == 0 ? 0 : (int)Math.Round(row.Approved * 100.0 / decided);
+                    <tr>
+                        <td>@row.Type</td>
+                        <td>@row.Total</td>
+                        <td><span class="badge Approved">@row.Approved</span></td>
+                        <td><span class="badge Rejected">@row.Rejected</span></td>
+                        <td>@rate%</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
