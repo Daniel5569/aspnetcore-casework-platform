@@ -9,4 +9,7 @@ docs/
 tests/
 *.md
 .gitignore
-.editorconfig
+
+# NOTE: .editorconfig is deliberately NOT ignored. It carries the analyzer
+# severity policy, and the build treats warnings as errors — without it the
+# image build fails on rules that are suppressed everywhere else.

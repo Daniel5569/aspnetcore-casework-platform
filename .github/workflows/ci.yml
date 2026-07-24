@@ -50,6 +50,8 @@ jobs:
           dotnet-version: 9.0.x
       - name: Install dotnet-ef
         run: dotnet tool install --global dotnet-ef
+      - name: Restore
+        run: dotnet restore
       - name: Fail if the model has changes not captured in a migration
         run: |
           export PATH="$PATH:$HOME/.dotnet/tools"
