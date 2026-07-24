@@ -1,0 +1,29 @@
+# .NET
+bin/
+obj/
+out/
+*.user
+*.suo
+.vs/
+artifacts/
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# Secrets & local env
+appsettings.*.local.json
+*.env
+.env
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Benchmark output
+docs/perf-results/

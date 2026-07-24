@@ -1,0 +1,54 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+[*.{cs,csx}]
+indent_size = 4
+dotnet_sort_system_directives_first = true
+csharp_using_directive_placement = outside_namespace:warning
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+csharp_prefer_braces = true:silent
+
+# Nullable / async correctness kept strict
+dotnet_diagnostic.CS8618.severity = error
+
+[*.{csproj,props,targets,json,yml,yaml}]
+indent_size = 2
+
+[*.{cshtml,razor}]
+indent_size = 4
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Analyzer policy
+#
+# Warnings are treated as errors across the solution (see Directory.Build.props),
+# so correctness rules genuinely gate the build. The rules below are deliberately
+# relaxed to "suggestion": they are style/micro-performance guidance that fights a
+# clean ASP.NET Core + EF Core application and provides little value here. This is a
+# curated list, not a blanket disable — everything else stays an error.
+# ─────────────────────────────────────────────────────────────────────────────
+[*.cs]
+dotnet_diagnostic.CA1848.severity = suggestion   # Use LoggerMessage delegates (micro-perf)
+dotnet_diagnostic.CA2007.severity = none         # ConfigureAwait(false): no sync-context in ASP.NET Core
+dotnet_diagnostic.CA1515.severity = none         # Make public types internal (app libraries expose API by design)
+dotnet_diagnostic.CA1812.severity = none         # Uninstantiated internal class (DI activates these)
+dotnet_diagnostic.CA1819.severity = suggestion   # Properties should not return arrays (rowversion byte[])
+dotnet_diagnostic.CA1002.severity = suggestion   # Do not expose List<T>
+dotnet_diagnostic.CA2227.severity = suggestion   # Collection properties should be read-only
+dotnet_diagnostic.CA1861.severity = suggestion   # Prefer static readonly for constant arrays
+dotnet_diagnostic.CA1062.severity = none         # Validate public args (framework-invoked entrypoints)
+dotnet_diagnostic.CA1031.severity = suggestion   # Do not catch general Exception (outbox worker does, by design)
+dotnet_diagnostic.CA1308.severity = none         # ToLowerInvariant (hex hashes are lowercase by convention)
+
+# EF Core migrations are generated code — exempt from style rules.
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_diagnostic.IDE0161.severity = none
+dotnet_diagnostic.IDE0053.severity = none
+dotnet_analyzer_diagnostic.severity = none
