@@ -1,0 +1,57 @@
+name: casework
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Your_strong_Pass123"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    environment:
+      # Development enables the /dev/token helper so Swagger works from zero.
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ConnectionStrings__Casework: "Server=sqlserver,1433;Database=Casework;User Id=sa;Password=Your_strong_Pass123;TrustServerCertificate=True"
+      Jwt__SigningKey: "dev-only-signing-key-please-override-in-real-deployments-0123456789"
+      Jwt__Issuer: "casework-local"
+      Jwt__Audience: "casework-api"
+      Seed__Enabled: "true"
+      Seed__Cases: "200"
+      # --- OIDC / Keycloak path (uncomment to validate tokens against Keycloak instead) ---
+      # Jwt__Authority: "http://keycloak:8080/realms/casework"
+    ports:
+      - "8081:8080"
+
+volumes:
+  mssql-data:

@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-test:
+    name: Build & test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build (warnings as errors)
+        run: dotnet build --no-restore -c Release
+
+      - name: Unit tests
+        run: dotnet test tests/Casework.UnitTests/Casework.UnitTests.csproj --no-build -c Release --logger "trx"
+
+      # Integration tests spin up a real SQL Server 2022 via Testcontainers.
+      # The ubuntu-latest runner ships with Docker, so this works out of the box.
+      - name: Integration tests (Testcontainers + SQL Server)
+        run: dotnet test tests/Casework.IntegrationTests/Casework.IntegrationTests.csproj --no-build -c Release --collect:"XPlat Code Coverage" --logger "trx"
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: "**/coverage.cobertura.xml"
+          if-no-files-found: ignore
+
+  migrations-check:
+    name: EF migrations up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Install dotnet-ef
+        run: dotnet tool install --global dotnet-ef
+      - name: Fail if the model has changes not captured in a migration
+        run: |
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          dotnet ef migrations has-pending-model-changes \
+            --project src/Casework.Infrastructure \
+            --startup-project src/Casework.Infrastructure
+
+  docker-build:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image (multi-stage)
+        run: docker build -t casework-api:ci .

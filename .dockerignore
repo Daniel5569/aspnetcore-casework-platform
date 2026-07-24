@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.git/
+**/.github/
+**/TestResults/
+**/uploads/
+docs/
+tests/
+*.md
+.gitignore
+.editorconfig
