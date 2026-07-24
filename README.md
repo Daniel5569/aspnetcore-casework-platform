@@ -14,15 +14,29 @@ with a full audit trail, multi-tenant isolation, temporal history and SLA tracki
 
 ---
 
-## The two UIs
+## Screenshots
 
-After `docker compose up -d` (see Quickstart), both front doors are live:
+**Back-office dashboard** — case counts by status, SLA breaches, and the most recent cases.
 
-- **OpenAPI reference (Scalar):** `http://localhost:8081/scalar/v1` — every endpoint, schemas, and the
-  JWT Bearer scheme, ready to try.
-- **Back-office (Razor Pages + MVC):** a clean operator console — dashboard with case counts and SLA
-  overdue, a filterable/paginated case list, a case detail page with the full transition timeline and
-  documents, and an MVC **Reports** page (approval rate by case type).
+![Back-office dashboard](docs/img/admin-dashboard.png)
+
+**Case detail** — the full transition timeline, SLA dates, attachments, and only the actions the
+state machine currently allows. Note the citizen's codice fiscale is masked.
+
+![Case detail](docs/img/admin-case-detail.png)
+
+**Case list** — filter by status, paginated.
+
+![Case list](docs/img/admin-cases.png)
+
+**OpenAPI reference (Scalar)** — every endpoint with descriptions, schemas and the JWT Bearer scheme.
+
+![OpenAPI reference](docs/img/api-scalar.png)
+
+**Reports (MVC)** — approval rate by case type, rendered by a classic MVC controller alongside the
+Razor Pages back-office.
+
+![Reports](docs/img/admin-reports.png)
 
 ---
 
@@ -52,9 +66,12 @@ curl "http://localhost:8081/dev/token?role=Supervisor&tenantCode=RM"
 
 ### Run the back-office locally
 
+The back-office reads the same database, so start SQL Server (or the whole stack) first:
+
 ```bash
-dotnet run --project src/Casework.Admin
-# → http://localhost:5xxx  (Dashboard, Cases, Reports)
+docker compose up -d sqlserver
+dotnet run --project src/Casework.Admin --urls http://localhost:5200
+# → http://localhost:5200  (Dashboard · Cases · Reports)
 ```
 
 ---
