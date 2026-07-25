@@ -50,6 +50,10 @@ cd aspnetcore-casework-platform
 docker compose up -d
 ```
 
+The first run takes a couple of minutes: SQL Server initialises its system databases, then the API
+waits for it to report healthy before applying migrations and seeding demo data. Subsequent starts
+are quick.
+
 Then:
 
 - **API + OpenAPI UI (Scalar):** http://localhost:8081/scalar/v1

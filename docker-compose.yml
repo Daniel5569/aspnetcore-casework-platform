@@ -18,8 +18,11 @@ services:
       test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
       interval: 10s
       timeout: 5s
-      retries: 12
-      start_period: 30s
+      # A cold first boot (empty volume) upgrades the system databases before it accepts the
+      # sa login, which can take a couple of minutes. Budget generously: the API waits on this
+      # healthcheck, and a short window makes `docker compose up` fail on a clean machine.
+      retries: 30
+      start_period: 60s
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.0
