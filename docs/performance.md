@@ -6,7 +6,7 @@ the paginated case search (filter by tenant + status, ordered by creation date).
 ## Method
 
 1. Seed a large dataset with `tools/Casework.Bench` (default **200,000** cases via Bogus).
-2. Measure the search query **with** its covering index — elapsed time and logical reads,
+2. Measure the search query **with** its composite index — elapsed time and logical reads,
    averaged over 30 iterations, captured through `SET STATISTICS IO`.
 3. Drop the index and measure again (forcing a scan).
 4. Recreate the index.
@@ -24,7 +24,7 @@ WHERE TenantId = @tenant AND Status = @status AND IsDeleted = 0
 ORDER BY CreatedAt DESC;
 ```
 
-The covering index that supports it (defined in `CaseFileConfiguration`):
+The composite index that supports it (defined in `CaseFileConfiguration`):
 
 ```csharp
 builder.HasIndex(c => new { c.TenantId, c.Status, c.CreatedAt })
@@ -49,7 +49,7 @@ Measured on **200,000 seeded cases**, 30 iterations after a warm-up, SQL Server 
 | Scenario | Avg time | Median time | Logical reads |
 |---|---:|---:|---:|
 | Without index (table scan) | 15.45 ms | 14.99 ms | 12,979 |
-| **With covering index** | **0.75 ms** | **0.64 ms** | **66** |
+| **With composite index** | **0.75 ms** | **0.64 ms** | **66** |
 
 **20.5× faster, with 99.5% fewer logical reads.**
 

@@ -9,8 +9,8 @@ with a full audit trail, multi-tenant isolation, temporal history and SLA tracki
 ![C#](https://img.shields.io/badge/C%23-13-239120)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-> Built as a realistic, production-shaped reference: modular monolith, clean layering,
-> security-first, and verifiable end-to-end with a single `docker compose up`.
+> A portfolio project with invented data: it has never been used by a real public office.
+> Modular monolith, clean layering, and one `docker compose up` to run it.
 
 ---
 
@@ -87,7 +87,7 @@ Every capability below is backed by real, runnable code — not prose.
 | Requirement | Where in the repo |
 |---|---|
 | .NET 8 / .NET 9 | Targets `net9.0`; version centralised in `Directory.Build.props`; LTS-compatible |
-| High-performance web apps | `docs/performance.md` with measured before/after numbers, `AsNoTracking`, covering indexes, projections |
+| High-performance web apps | `docs/performance.md` with measured before/after numbers, `AsNoTracking`, composite indexes, projections |
 | Minimal APIs | All public endpoints; grouped with `MapGroup` + `TypedResults` (`src/Casework.Api/Endpoints`) |
 | ASP.NET Core (8/9) | `Casework.Api` + `Casework.Admin` |
 | RESTful Web API | Correct verbs & status codes, RFC 9457 `ProblemDetails`, pagination (`X-Total-Count`), `/api/v1` versioning |
@@ -98,7 +98,7 @@ Every capability below is backed by real, runnable code — not prose.
 | EF Core 8/9 | `Casework.Infrastructure` (SQL Server provider) |
 | Code First | Versioned migrations; no scaffolding from an existing DB |
 | Advanced LINQ | Projections to DTOs, `GroupBy` aggregates, joins, streaming `IAsyncEnumerable` export |
-| Query optimisation & tuning | `docs/performance.md`: covering index, logical-reads before/after, `tools/Casework.Bench` |
+| Query optimisation & tuning | `docs/performance.md`: composite index, logical-reads before/after, `tools/Casework.Bench` |
 | Migrations & schema management | Incremental migration + CI check that the model has no un-migrated changes |
 | C# 12/13 | Records, primary constructors, collection expressions, `required`, switch expressions |
 | Advanced pattern matching | The case state machine (`CaseWorkflow`) |
@@ -169,7 +169,7 @@ these numbers are the tool's output, not hand-written:
 | Scenario | Avg time | Median time | Logical reads |
 |---|---:|---:|---:|
 | Without index (table scan) | 15.45 ms | 14.99 ms | 12,979 |
-| **With covering index** `(TenantId, Status, CreatedAt)` | **0.75 ms** | **0.64 ms** | **66** |
+| **With composite index** `(TenantId, Status, CreatedAt)` | **0.75 ms** | **0.64 ms** | **66** |
 
 **20.5× faster, 99.5% fewer logical reads.** The composite index matches the query's filter *and*
 its sort order, so SQL Server seeks a small ordered range instead of scanning 200k rows and sorting
@@ -234,7 +234,7 @@ dotnet test
 - **SOAP client** — the integration port (`IExternalProtocolRegistry`) is abstracted and implemented
   over REST; a SOAP adapter would slot in behind the same interface. Left out to avoid shipping an
   unused code path.
-- **Angular front-end** — the brief lists it as a nice-to-have; the back-office (Razor Pages + MVC)
+- **Angular front-end** — the back-office (Razor Pages + MVC)
   already demonstrates the server-rendered UI stack.
 - **Production secrets management** — wired for environment variables / user-secrets; a real deployment
   would source these from a vault.
