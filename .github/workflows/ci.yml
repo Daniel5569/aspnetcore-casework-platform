@@ -49,7 +49,7 @@ jobs:
         with:
           dotnet-version: 9.0.x
       - name: Install dotnet-ef
-        run: dotnet tool install --global dotnet-ef
+        run: dotnet tool install --global dotnet-ef --version 9.0.0
       - name: Restore
         run: dotnet restore
       - name: Fail if the model has changes not captured in a migration
